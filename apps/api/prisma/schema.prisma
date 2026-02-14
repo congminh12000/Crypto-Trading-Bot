@@ -1,0 +1,198 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BotKind {
+  GRID
+  DCA
+}
+
+enum BotStatus {
+  RUNNING
+  PAUSED
+  STOPPED
+  ERROR
+}
+
+enum AlertSeverity {
+  INFO
+  WARN
+  CRITICAL
+}
+
+model User {
+  id             String           @id @default(cuid())
+  email          String           @unique
+  passwordHash   String
+  locale         String           @default("vi")
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  security       UserSecurity?
+  bots           Bot[]
+  positions      Position[]
+  pnlTimeSeries  PnlTimeseries[]
+  alerts         Alert[]
+  auditLogs      AuditLog[]
+}
+
+model UserSecurity {
+  userId          String   @id
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  totpSecretEnc   String
+  backupCodesHash String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Bot {
+  id             String             @id @default(cuid())
+  userId         String
+  user           User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String
+  kind           BotKind
+  status         BotStatus          @default(RUNNING)
+  symbol         String
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  gridConfig     BotGridConfig?
+  dcaConfig      BotDcaConfig?
+  stateSnapshots BotStateSnapshot[]
+  orders         SimOrder[]
+  fills          SimFill[]
+  positions      Position[]
+
+  @@index([userId, status])
+  @@index([symbol])
+}
+
+model BotGridConfig {
+  botId          String  @id
+  bot            Bot     @relation(fields: [botId], references: [id], onDelete: Cascade)
+  lowerPrice     Decimal @db.Decimal(32, 12)
+  upperPrice     Decimal @db.Decimal(32, 12)
+  gridLevels     Int
+  quotePerGrid   Decimal @db.Decimal(32, 12)
+  takeProfitPct  Decimal? @db.Decimal(10, 4)
+  stopLossPct    Decimal? @db.Decimal(10, 4)
+}
+
+model BotDcaConfig {
+  botId              String  @id
+  bot                Bot     @relation(fields: [botId], references: [id], onDelete: Cascade)
+  baseOrderQuote     Decimal @db.Decimal(32, 12)
+  safetyOrderQuote   Decimal @db.Decimal(32, 12)
+  maxSafetyOrders    Int
+  priceDeviationPct  Decimal @db.Decimal(10, 4)
+  volumeScale        Decimal @db.Decimal(10, 4)
+  stepScale          Decimal @db.Decimal(10, 4)
+  takeProfitPct      Decimal @db.Decimal(10, 4)
+  stopLossPct        Decimal? @db.Decimal(10, 4)
+}
+
+model BotStateSnapshot {
+  id          String   @id @default(cuid())
+  botId       String
+  bot         Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  status      BotStatus
+  pnl         Decimal  @db.Decimal(32, 12)
+  lastPrice   Decimal  @db.Decimal(32, 12)
+  createdAt   DateTime @default(now())
+
+  @@index([botId, createdAt])
+}
+
+model SimOrder {
+  id          String   @id @default(cuid())
+  botId       String
+  bot         Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  symbol      String
+  side        String
+  type        String
+  price       Decimal  @db.Decimal(32, 12)
+  qty         Decimal  @db.Decimal(32, 12)
+  status      String
+  createdAt   DateTime @default(now())
+
+  @@index([botId, createdAt])
+}
+
+model SimFill {
+  id          String   @id @default(cuid())
+  orderId     String
+  botId       String
+  bot         Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  fillPrice   Decimal  @db.Decimal(32, 12)
+  fillQty     Decimal  @db.Decimal(32, 12)
+  fee         Decimal  @db.Decimal(32, 12)
+  createdAt   DateTime @default(now())
+
+  @@index([botId, createdAt])
+}
+
+model Position {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  botId         String
+  bot           Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  symbol        String
+  qty           Decimal  @db.Decimal(32, 12)
+  avgEntryPrice Decimal  @db.Decimal(32, 12)
+  updatedAt     DateTime @updatedAt
+
+  @@index([userId, symbol])
+}
+
+model PnlTimeseries {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  realized    Decimal  @db.Decimal(32, 12)
+  unrealized  Decimal  @db.Decimal(32, 12)
+  total       Decimal  @db.Decimal(32, 12)
+  createdAt   DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model Alert {
+  id          String        @id @default(cuid())
+  userId      String
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  severity    AlertSeverity
+  title       String
+  message     String
+  createdAt   DateTime      @default(now())
+  readAt      DateTime?
+
+  @@index([userId, createdAt])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  actorType   String
+  action      String
+  resource    String
+  metadata    Json
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model SystemIncident {
+  id           String   @id @default(cuid())
+  severity     String
+  status       String
+  title        String
+  description  String
+  createdAt    DateTime @default(now())
+  acknowledgedAt DateTime?
+  resolvedAt   DateTime?
+}

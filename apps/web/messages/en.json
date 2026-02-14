@@ -1,0 +1,13 @@
+{
+  "navigation": {
+    "appTitle": "Crypto Trading Bot",
+    "dashboard": "Dashboard",
+    "bots": "Bots",
+    "market": "Market",
+    "orders": "Orders",
+    "pnl": "PnL",
+    "alerts": "Alerts",
+    "admin": "Admin",
+    "searchPlaceholder": "Search bot, symbol, order..."
+  }
+}

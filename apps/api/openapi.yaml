@@ -1,0 +1,108 @@
+openapi: 3.1.0
+info:
+  title: CTB API
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+paths:
+  /v1/auth/register:
+    post:
+      summary: Register user
+      responses:
+        '200':
+          description: Registered
+  /v1/auth/login:
+    post:
+      summary: Login and create TOTP challenge
+      responses:
+        '200':
+          description: Challenge created
+  /v1/auth/totp/verify:
+    post:
+      summary: Verify TOTP challenge
+      responses:
+        '200':
+          description: Tokens issued
+  /v1/market/symbols:
+    get:
+      summary: List spot symbols
+      responses:
+        '200':
+          description: Symbol list
+  /v1/bots:
+    get:
+      summary: List bots
+      responses:
+        '200':
+          description: Bot list
+    post:
+      summary: Create bot
+      responses:
+        '201':
+          description: Bot created
+  /v1/bots/{botId}:
+    patch:
+      summary: Update bot
+      parameters:
+        - in: path
+          name: botId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Bot updated
+  /v1/bots/{botId}/pause:
+    post:
+      summary: Pause bot
+      parameters:
+        - in: path
+          name: botId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Bot paused
+  /v1/bots/{botId}/resume:
+    post:
+      summary: Resume bot
+      parameters:
+        - in: path
+          name: botId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Bot resumed
+  /v1/orders:
+    get:
+      summary: List simulated orders
+      responses:
+        '200':
+          description: Order list
+  /v1/pnl/summary:
+    get:
+      summary: PnL summary
+      responses:
+        '200':
+          description: Summary
+  /v1/alerts:
+    get:
+      summary: List alerts
+      responses:
+        '200':
+          description: Alerts
+  /v1/admin/bots/pause-all:
+    post:
+      summary: Pause all bots (admin)
+      responses:
+        '200':
+          description: Pause executed
+  /v1/admin/system/health:
+    get:
+      summary: System health snapshot
+      responses:
+        '200':
+          description: Health details

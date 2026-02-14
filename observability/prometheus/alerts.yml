@@ -1,0 +1,34 @@
+groups:
+  - name: ctb-slo-alerts
+    rules:
+      - alert: ApiHighLatencyP95
+        expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le)) > 0.3
+        for: 5m
+        labels:
+          severity: P2
+        annotations:
+          summary: "API p95 latency is above 300ms"
+
+      - alert: TickDecisionLatencyHigh
+        expr: histogram_quantile(0.95, sum(rate(bot_tick_decision_latency_seconds_bucket[5m])) by (le)) > 0.25
+        for: 5m
+        labels:
+          severity: P1
+        annotations:
+          summary: "Tick-to-decision p95 above 250ms"
+
+      - alert: ApiErrorRateHigh
+        expr: sum(rate(http_requests_total{status=~"5.."}[5m])) / sum(rate(http_requests_total[5m])) > 0.02
+        for: 3m
+        labels:
+          severity: P1
+        annotations:
+          summary: "API 5xx error ratio above 2%"
+
+      - alert: RealtimeFanoutLag
+        expr: histogram_quantile(0.95, sum(rate(realtime_fanout_latency_seconds_bucket[5m])) by (le)) > 0.5
+        for: 5m
+        labels:
+          severity: P2
+        annotations:
+          summary: "Realtime fanout p95 above 500ms"

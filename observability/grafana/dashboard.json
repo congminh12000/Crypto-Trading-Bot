@@ -1,0 +1,72 @@
+{
+  "title": "CTB MVP Ops Dashboard",
+  "timezone": "browser",
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "API Request Rate",
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total[1m]))",
+          "legendFormat": "RPS"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "API p95 Latency",
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le))",
+          "legendFormat": "p95"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Tick -> Decision p95",
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(bot_tick_decision_latency_seconds_bucket[5m])) by (le))",
+          "legendFormat": "bot-engine"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Realtime Fanout p95",
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(realtime_fanout_latency_seconds_bucket[5m])) by (le))",
+          "legendFormat": "websocket"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      }
+    }
+  ],
+  "schemaVersion": 39,
+  "version": 1
+}

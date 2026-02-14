@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-manrope: 'Manrope', system-ui, sans-serif;
+  --font-plex-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-plex-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --background: 210 24% 98%;
+  --foreground: 222 54% 9%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 54% 9%;
+  --muted: 215 32% 93%;
+  --muted-foreground: 218 16% 36%;
+  --border: 215 24% 86%;
+  --primary: 173 88% 26%;
+  --primary-foreground: 0 0% 100%;
+  --success: 148 76% 30%;
+  --danger: 4 72% 44%;
+}
+
+.dark {
+  --background: 222 41% 8%;
+  --foreground: 210 40% 96%;
+  --card: 222 35% 12%;
+  --card-foreground: 210 40% 96%;
+  --muted: 223 28% 18%;
+  --muted-foreground: 215 20% 70%;
+  --border: 223 20% 23%;
+  --primary: 172 78% 38%;
+  --primary-foreground: 0 0% 100%;
+  --success: 148 69% 37%;
+  --danger: 6 88% 60%;
+}
+
+* {
+  @apply border-border;
+}
+
+html,
+body {
+  @apply min-h-full bg-background text-foreground antialiased;
+}
+
+body {
+  background-image:
+    radial-gradient(circle at 10% 8%, color-mix(in srgb, hsl(var(--primary)) 16%, transparent), transparent 35%),
+    radial-gradient(circle at 88% 92%, color-mix(in srgb, hsl(var(--muted-foreground)) 10%, transparent), transparent 30%);
+}

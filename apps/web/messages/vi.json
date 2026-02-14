@@ -1,0 +1,13 @@
+{
+  "navigation": {
+    "appTitle": "Crypto Trading Bot",
+    "dashboard": "Dashboard",
+    "bots": "Bots",
+    "market": "Thi truong",
+    "orders": "Lenh",
+    "pnl": "Loi nhuan",
+    "alerts": "Canh bao",
+    "admin": "Quan tri",
+    "searchPlaceholder": "Tim bot, symbol, order..."
+  }
+}

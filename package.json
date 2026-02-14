@@ -1,0 +1,24 @@
+{
+  "name": "crypto-trading-bot",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.1.0",
+  "scripts": {
+    "dev": "pnpm -r --parallel --if-present dev",
+    "build": "pnpm -r --if-present build",
+    "lint": "pnpm -r --if-present lint",
+    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "db:generate": "pnpm --filter @ctb/api exec prisma generate",
+    "db:migrate": "pnpm --filter @ctb/api exec prisma migrate dev",
+    "format": "pnpm -r --if-present format",
+    "turbo:build": "turbo run build",
+    "turbo:typecheck": "turbo run typecheck",
+    "turbo:test": "turbo run test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.2",
+    "turbo": "^2.4.4",
+    "typescript": "^5.7.3"
+  }
+}

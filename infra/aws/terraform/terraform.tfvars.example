@@ -1,0 +1,7 @@
+project         = "ctb"
+environment     = "staging"
+region          = "ap-southeast-1"
+db_username     = "ctb_admin"
+db_password     = "replace_me"
+api_desired_count = 2
+bot_engine_desired_count = 2
